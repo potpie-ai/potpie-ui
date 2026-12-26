@@ -281,7 +281,7 @@ const Workflows = () => {
     }
   };
 
-  const handlePause = async (workflow: Workflow, index: number) => {
+  const handlePause = async (workflow: Workflow) => {
     try {
       if (workflow.is_paused) {
         await WorkflowService.resumeWorkflow(workflow.id);
@@ -289,11 +289,11 @@ const Workflows = () => {
         await WorkflowService.pauseWorkflow(workflow.id);
       }
 
-      const updatedWorkflows = workflows.map((w, i) =>
-        i === index ? { ...w, is_paused: !w.is_paused } : w
+      setWorkflows((prevWorkflows) =>
+        prevWorkflows.map((w) =>
+          w.id === workflow.id ? { ...w, is_paused: !workflow.is_paused } : w
+        )
       );
-
-      setWorkflows(updatedWorkflows);
     } catch (error) {
       const wasHandled = handleError(error);
       if (!wasHandled) {
@@ -480,7 +480,7 @@ const Workflows = () => {
             value={openAccordionId || undefined}
             onValueChange={(value) => setOpenAccordionId(value)}
           >
-            {filteredWorkflows.map((workflow, index) => (
+            {filteredWorkflows.map((workflow) => (
               <AccordionItem key={workflow.id} value={workflow.id}>
                 <Card className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                   <AccordionTrigger className="px-6 py-6 hover:bg-gray-50 transition-colors [&[data-state=open]>svg]:rotate-180">
@@ -613,7 +613,7 @@ const Workflows = () => {
                                     className="h-7 w-7 p-0 hover:bg-gray-200"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      handlePause(workflow, index);
+                                      handlePause(workflow);
                                     }}
                                   >
                                     {workflow.is_paused ? (
